@@ -1,0 +1,68 @@
+{
+  "project_info": {
+    "project_number": "784735369264",
+    "firebase_url": "https://facebook-login-e8250-default-rtdb.firebaseio.com",
+    "project_id": "facebook-login-e8250",
+    "storage_bucket": "facebook-login-e8250.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784735369264:android:d76b18f8f80ae8e65c55f5",
+        "android_client_info": {
+          "package_name": "com.smartbanglait.agun"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVD2bkVuFNqNEop_g2nAHdCHNKqfop2wY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784735369264:android:4b766c62719877d05c55f5",
+        "android_client_info": {
+          "package_name": "com.smartbanglait.crafty_bay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVD2bkVuFNqNEop_g2nAHdCHNKqfop2wY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784735369264:android:45b73f072143244f5c55f5",
+        "android_client_info": {
+          "package_name": "com.smartbanglait.facebooklogin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDVD2bkVuFNqNEop_g2nAHdCHNKqfop2wY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

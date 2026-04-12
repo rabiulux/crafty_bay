@@ -3,7 +3,7 @@ import 'package:crafty_bay/features/products/data/models/product_model.dart';
 class CartItemModel {
   final String id;
   final ProductModel productModel;
-  final int quantity;
+  int quantity;
   final String? size;
   final String? color;
 

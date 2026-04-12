@@ -30,7 +30,7 @@ class _SplashScreenState extends State<SplashScreen> {
     if(isLoggedIn){
       await AuthController.getUserData();
     }
-    Navigator.pushReplacementNamed(context, SignUpScreen.name);
+    Navigator.pushReplacementNamed(context, MainNavHolderScreen.name);
   }
 
   @override

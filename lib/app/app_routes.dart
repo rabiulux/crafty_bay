@@ -1,4 +1,5 @@
 import 'package:crafty_bay/features/auth/presentation/screens/verify_otp_screen.dart';
+import 'package:crafty_bay/features/category/data/models/category_model.dart';
 import 'package:crafty_bay/features/products/presentation/screens/product_details_screen.dart';
 import 'package:crafty_bay/features/products/presentation/screens/product_list_screen.dart';
 import 'package:crafty_bay/features/shared/presentation/screens/main_nav_holder_screen.dart';
@@ -30,11 +31,12 @@ class AppRoutes {
         widget = const MainNavHolderScreen();
         break;
       case ProductListScreen.name:
-        final categoryName = settings.arguments as String;
-        widget = ProductListScreen(categoryName: categoryName);
+        final category = settings.arguments as CategoryModel;
+        widget = ProductListScreen(category: category,);
         break;
       case ProductDetailsScreen.name:
-        widget = ProductDetailsScreen();
+        final productId = settings.arguments as String;
+        widget = ProductDetailsScreen(productId: productId,);
         break;
     }
     return MaterialPageRoute(builder: (context) => widget);

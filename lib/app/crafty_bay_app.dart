@@ -1,6 +1,8 @@
 import 'package:crafty_bay/app/app_routes.dart';
 import 'package:crafty_bay/app/app_theme.dart';
 import 'package:crafty_bay/app/providers/language_provider.dart';
+import 'package:crafty_bay/features/category/presentation/providers/category_list_provider.dart';
+import 'package:crafty_bay/features/home/presentation/providers/home_slider_provider.dart';
 import 'package:crafty_bay/features/shared/presentation/providers/main_nav_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -19,6 +21,8 @@ class CraftyBayApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (context) => LanguageProvider()),
         ChangeNotifierProvider(create: (context) => MainNavProvider()),
+        ChangeNotifierProvider(create: (context) => HomeSliderProvider()),
+        ChangeNotifierProvider(create: (context) => CategoryListProvider()),
       ],
       child: Consumer<LanguageProvider>(
         builder: (context, languageProvider, child) {

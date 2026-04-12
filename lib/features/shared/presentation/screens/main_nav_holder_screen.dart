@@ -1,16 +1,20 @@
-import 'package:crafty_bay/features/cart/presentation/screens/cart_screen.dart';
-import 'package:crafty_bay/features/shared/presentation/providers/main_nav_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../category/presentation/screens/category_screen.dart' show CategoryScreen;
+import '../../../../app/app_colors.dart';
+import '../../../auth/presentation/screens/sign_in_screen.dart';
+import '../../../cart/presentation/screens/cart_screen.dart';
+import '../../../category/presentation/providers/category_list_provider.dart';
+import '../../../category/presentation/screens/category_screen.dart';
+import '../../../home/presentation/providers/home_slider_provider.dart';
 import '../../../home/presentation/screens/home_screen.dart';
 import '../../../wishlist/presentation/screens/wish_list_screen.dart';
+import '../providers/main_nav_provider.dart';
 
 class MainNavHolderScreen extends StatefulWidget {
   const MainNavHolderScreen({super.key});
 
-  static const String name = '/main-nav';
+  static const String name = '/main-nav-holder';
 
   @override
   State<MainNavHolderScreen> createState() => _MainNavHolderScreenState();
@@ -25,33 +29,131 @@ class _MainNavHolderScreenState extends State<MainNavHolderScreen> {
     WishListScreen(),
   ];
 
-  // late final MainNavProvider _mainNavProvider;
-  // @override
-  // void initState() {
-  //   // TODO: implement initState
-  //   super.initState();
-  //   _mainNavProvider = context.read<MainNavProvider>();
-  // }
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      context.read<HomeSliderProvider>().getHomeSliders();
+      context.read<CategoryListProvider>().getCategories();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return Consumer<MainNavProvider>(
-      builder: (context, mainNavProvider, _ ) {
+        builder: (context, mainNavProvider, _) {
+          return Scaffold(
+            body: _screens[mainNavProvider.selectedIndex],
+            bottomNavigationBar: BottomNavigationBar(
+              onTap: (index) async {
+                if (mainNavProvider.shouldVerifyLoginState(index) &&
+                    !(await mainNavProvider.isAlreadyLoggedIn())) {
+                  Navigator.pushNamed(context, SignInScreen.name);
+                  return;
+                }
+
+                mainNavProvider.changeIndex(index);
+              },
+              currentIndex: mainNavProvider.selectedIndex,
+              selectedItemColor: AppColors.themeColor,
+              unselectedItemColor: Colors.grey,
+              showUnselectedLabels: true,
+              backgroundColor: Colors.white,
+              elevation: 3,
+              items: [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.home),
+                  label: 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.dashboard),
+                  label: 'Categories',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.shopping_cart),
+                  label: 'Cart',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.favorite_outline),
+                  label: 'Wishlist',
+                ),
+              ],
+            ),
+          );
+        }
+    );
+  }
+}
+
+
+/*
+
+import 'package:crafty_bay/features/cart/presentation/screens/cart_screen.dart';
+import 'package:crafty_bay/features/home/presentation/providers/home_slider_provider.dart';
+import 'package:crafty_bay/features/shared/presentation/providers/main_nav_provider.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../category/presentation/screens/category_screen.dart'
+    show CategoryScreen;
+import '../../../home/presentation/screens/home_screen.dart';
+import '../../../wishlist/presentation/screens/wish_list_screen.dart';
+
+class MainNavHolderScreen extends StatefulWidget {
+  const MainNavHolderScreen({super.key});
+
+  static const String name = '/main-nav';
+
+  @override
+  State<MainNavHolderScreen> createState() => _MainNavHolderScreenState();
+}
+
+class _MainNavHolderScreenState extends State<MainNavHolderScreen> {
+  final List<Widget> _screens = [
+    HomeScreen(),
+    CategoryScreen(),
+    CartScreen(),
+    WishListScreen(),
+  ];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      context.read<HomeSliderProvider>().getHomeSliders();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<MainNavProvider>(
+      builder: (context, mainNavProvider, _) {
         return Scaffold(
           body: _screens[mainNavProvider.selectedIndex],
-          bottomNavigationBar: NavigationBar(onDestinationSelected: mainNavProvider.changeIndex,
+          bottomNavigationBar: NavigationBar(
+            onDestinationSelected: mainNavProvider.changeIndex,
             selectedIndex: mainNavProvider.selectedIndex,
             elevation: 3,
             destinations: [
               NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
-              NavigationDestination(icon: Icon(Icons.dashboard), label: 'Categories'),
-              NavigationDestination(icon: Icon(Icons.shopping_cart), label: 'Cart'),
-              NavigationDestination(icon: Icon(Icons.favorite_outline), label: 'Wish'),
+              NavigationDestination(
+                icon: Icon(Icons.dashboard),
+                label: 'Categories',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.shopping_cart),
+                label: 'Cart',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.favorite_outline),
+                label: 'Wish',
+              ),
             ],
-
           ),
         );
-      }
+      },
     );
   }
 }
+*/

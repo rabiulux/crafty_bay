@@ -3,10 +3,16 @@ import 'package:crafty_bay/app/extensions/utils_extension.dart';
 import 'package:flutter/material.dart';
 
 class IncrementDecrementButton extends StatefulWidget {
-  const IncrementDecrementButton({super.key, this.width = 100, required this.onChange});
+  const IncrementDecrementButton({
+    super.key,
+    required this.onChange,
+    this.width = 100,
+    this.maxCount = 20,
+  });
 
   final double width;
   final Function(int) onChange;
+  final int maxCount;
 
   @override
   State<IncrementDecrementButton> createState() =>
@@ -32,9 +38,11 @@ class _IncrementDecrementButtonState extends State<IncrementDecrementButton> {
           }),
           Text('$_count', style: context.textTheme.titleLarge),
           _buildButton(Icons.add, () {
+            if (_count < widget.maxCount) {
             _count++;
             setState(() {});
             widget.onChange(_count);
+            }
           }),
         ],
       ),

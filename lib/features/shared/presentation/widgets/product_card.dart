@@ -1,22 +1,24 @@
-
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:crafty_bay/features/products/data/models/product_model.dart';
 import 'package:crafty_bay/features/products/presentation/screens/product_details_screen.dart';
+import 'package:crafty_bay/features/shared/presentation/widgets/no_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/app_colors.dart';
-import '../../../../app/asset_paths.dart';
 import '../../../../app/constants.dart';
 import '../../../../app/extensions/utils_extension.dart';
+import 'network_image_widget.dart';
 
 class ProductCard extends StatelessWidget {
-  const ProductCard({
-    super.key,
-  });
+  const ProductCard({super.key, required this.productModel});
+
+  final ProductModel productModel;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: (){
-        Navigator.pushNamed(context, ProductDetailsScreen.name);
+      onTap: () {
+        Navigator.pushNamed(context, ProductDetailsScreen.name, arguments: productModel.id);
       },
       child: Card(
         color: Colors.white,
@@ -37,22 +39,19 @@ class ProductCard extends StatelessWidget {
                     topLeft: .circular(8),
                     topRight: .circular(8),
                   ),
-                  image: DecorationImage(
-                    image: AssetImage(AssetPaths.dummyImageJpg),
-                    fit: BoxFit.scaleDown,
-                  ),
+                  // image: DecorationImage(
+                  //   image: AssetImage(AssetPaths.dummyImageJpg),
+                  //   fit: BoxFit.scaleDown,
+                  // ),
                 ),
-                child: Image.asset(
-                  AssetPaths.dummyImageJpg,
-                  fit: .scaleDown,
-                ),
+                child: AppNetworkImage(urls: productModel.photos),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8.0),
                 child: Column(
                   children: [
                     Text(
-                      'Nike Shoe - New Edition 2026',
+                      productModel.title,
                       maxLines: 1,
                       style: TextStyle(overflow: .ellipsis),
                     ),
@@ -60,7 +59,7 @@ class ProductCard extends StatelessWidget {
                       mainAxisAlignment: .spaceBetween,
                       children: [
                         Text(
-                          '${Constants.takaSign} 120',
+                          '${Constants.takaSign} ${productModel.currentPrice}',
                           style: context.textTheme.titleSmall?.copyWith(
                             color: AppColors.themeColor,
                           ),
@@ -68,15 +67,12 @@ class ProductCard extends StatelessWidget {
                         Wrap(
                           crossAxisAlignment: .center,
                           children: [
-                            Icon(
-                              Icons.star,
-                              size: 18,
-                              color: Colors.amber,
-                            ),
+                            Icon(Icons.star, size: 18, color: Colors.amber),
                             Text(
                               '4.6',
-                              style: context.textTheme.titleSmall
-                                  ?.copyWith(color: Colors.grey),
+                              style: context.textTheme.titleSmall?.copyWith(
+                                color: Colors.grey,
+                              ),
                             ),
                           ],
                         ),
@@ -98,11 +94,13 @@ class ProductCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 4,)
+              SizedBox(height: 4),
             ],
           ),
         ),
       ),
     );
   }
+
+
 }

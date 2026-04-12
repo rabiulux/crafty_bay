@@ -1,100 +1,173 @@
-import 'package:crafty_bay/app/app_colors.dart';
-import 'package:crafty_bay/app/extensions/utils_extension.dart';
+import 'package:crafty_bay/features/shared/presentation/widgets/center_circular_progress.dart';
+import 'package:crafty_bay/features/shared/presentation/widgets/increment_decrement_button.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../../shared/presentation/widgets/increment_decrement_button.dart';
+import '../../../../app/app_colors.dart';
+import '../../../../app/extensions/utils_extension.dart';
 import '../../../shared/presentation/widgets/product_favourite_button.dart';
 import '../../../shared/presentation/widgets/product_rating.dart';
-import '../widgest/color_picker.dart';
-import '../widgest/price_and_add_to_cart_section.dart';
-import '../widgest/product_image_carousel.dart';
-import '../widgest/size_picker.dart';
+import '../../../shared/presentation/widgets/snackbar_message.dart';
+import '../../data/models/add_to_cart_model.dart';
+import '../providers/add_to_cart_provider.dart';
+import '../providers/product_details_provider.dart';
+import '../widgets/color_picker.dart';
+import '../widgets/price_and_add_to_cart_section.dart';
+import '../widgets/product_image_carousel.dart';
+import '../widgets/size_picker.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
-  const ProductDetailsScreen({super.key});
+  const ProductDetailsScreen({super.key, required this.productId});
 
   static const String name = '/product-details';
+
+  final String productId;
 
   @override
   State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
 }
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
+  final ProductDetailsProvider _productDetailsProvider =
+  ProductDetailsProvider();
+  final AddToCartProvider _addToCartProvider = AddToCartProvider();
+
+  int _quantity = 1;
+  String? _selectedColor;
+  String? _selectedSize;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _productDetailsProvider.getProductDetails(widget.productId);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Product Details')),
-      body: Column(
-        mainAxisAlignment: .start,
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  ProductImageCarousel(),
-                  Padding(
-                    padding: const EdgeInsets.all(16),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: _productDetailsProvider),
+        ChangeNotifierProvider.value(value: _addToCartProvider),
+      ],
+      child: Scaffold(
+        appBar: AppBar(title: Text('Product details')),
+        body: Consumer<ProductDetailsProvider>(
+          builder: (context, _, _) {
+            if (_productDetailsProvider.getProductDetailsInProgress) {
+              return const CenterCircularProgress();
+            } else if (_productDetailsProvider.errorMessage != null) {
+              return Center(child: Text(_productDetailsProvider.errorMessage!));
+            }
+
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
                     child: Column(
-                      crossAxisAlignment: .start,
                       children: [
-                        _buildSectionTitle(),
-                        // Text('Cplor'),
-                        ColorPicker(
-                          colors: ['Red', 'Black', 'White'],
-                          onChange: (String color) {},
+                        ProductImageCarousel(
+                          imageUrls: _productDetailsProvider
+                              .productDetailsModel!
+                              .photos,
                         ),
-                        const SizedBox(height: 16),
-                        SizePicker(
-                          sizes: ['S', 'M', 'L', 'XL', 'XXL'],
-                          onChange: (String size) {},
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          'Description',
-                          style: context.textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industrys standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum',
-                          style: TextStyle(color: Colors.grey),
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: .start,
+                            children: [
+                              _buildTitleSection(),
+                              if (_productDetailsProvider
+                                  .productDetailsModel!
+                                  .colors
+                                  .isNotEmpty)
+                                ColorPicker(
+                                  colors: _productDetailsProvider
+                                      .productDetailsModel!
+                                      .colors,
+                                  onChange: (String color) {
+                                    _selectedColor = color;
+                                  },
+                                ),
+                              const SizedBox(height: 16),
+                              if (_productDetailsProvider
+                                  .productDetailsModel!
+                                  .sizes
+                                  .isNotEmpty)
+                                SizePicker(
+                                  sizes: _productDetailsProvider
+                                      .productDetailsModel!
+                                      .sizes,
+                                  onChange: (String size) {
+                                    _selectedSize = size;
+                                  },
+                                ),
+                              const SizedBox(height: 16),
+                              Text(
+                                'Description',
+                                style: context.textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _productDetailsProvider
+                                    .productDetailsModel!
+                                    .description,
+                                style: TextStyle(color: Colors.grey),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          PriceAndAddToCartSection(price: 120.34, onTapAddToCart: () {}),
-        ],
+                ),
+                PriceAndAddToCartSection(
+                  price: _productDetailsProvider
+                      .productDetailsModel!
+                      .currentPrice
+                      .toDouble(),
+                  onTapAddToCart: () async {
+                    AddToCartModel params = AddToCartModel(
+                      id: _productDetailsProvider.productDetailsModel!.id,
+                      quantity: _quantity,
+                      color: _selectedColor,
+                      size: _selectedSize,
+                    );
+                    final isSuccess = await _addToCartProvider.addToCart(params);
+                    if (isSuccess) {
+                      showSnackBarMessage(context, 'Added to cart');
+                    } else {
+                      showSnackBarMessage(context, _addToCartProvider.errorMessage!);
+                    }
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
-}
 
-class _buildSectionTitle extends StatelessWidget {
-  const _buildSectionTitle({super.key});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildTitleSection() {
     return Row(
-      crossAxisAlignment: .start,
       spacing: 8,
+      crossAxisAlignment: .start,
       children: [
         Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: .start,
             children: [
               Text(
-                'Nike 2026 - New Year Special Edition',
+                _productDetailsProvider.productDetailsModel!.title,
                 style: context.textTheme.titleMedium?.copyWith(
                   color: Colors.black87,
                 ),
               ),
               Row(
                 children: [
-                  ProductRating(rating: '4.6'),
+                  ProductRating(rating: '4.7'),
                   TextButton(
                     onPressed: () {},
                     child: Text(
@@ -108,7 +181,13 @@ class _buildSectionTitle extends StatelessWidget {
             ],
           ),
         ),
-        IncrementDecrementButton(onChange: (int count) {}),
+        IncrementDecrementButton(
+          maxCount:
+          _productDetailsProvider.productDetailsModel!.availableQuantity,
+          onChange: (int count) {
+            _quantity = count;
+          },
+        ),
       ],
     );
   }

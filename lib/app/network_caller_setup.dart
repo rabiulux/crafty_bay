@@ -1,3 +1,4 @@
+import 'package:crafty_bay/app/controllers/auth_controller.dart';
 import 'package:flutter/cupertino.dart';
 
 import '../core/services/network_caller.dart';
@@ -6,14 +7,27 @@ import 'crafty_bay_app.dart';
 
 NetworkCaller getNetworkCaller() {
   return NetworkCaller(
-    headers: {'token': 'token', 'content-type': 'application/json'},
-    onUnauthorize: () {
+    // headers: {'token': 'token', 'content-type': 'application/json'},
+    headers: (){
+      Map<String, String> headers = {
+        'content-type': 'application/json',
+      };
+      if(AuthController.token != null){
+        headers['token'] = '${AuthController.token}';
+      }
+      return headers;
+    } ,
+    onUnauthorize: () async {
+      await AuthController.clearUserData();
       _moveToSignInScreen();
     },
   );
 }
 
 void _moveToSignInScreen() {
+  // if(CraftyBayApp.navigatorKey.currentContext == null){
+  //   return;
+  // }
   Navigator.pushNamed(
     CraftyBayApp.navigatorKey.currentContext!,
     SignInScreen.name,
